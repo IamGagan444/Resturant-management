@@ -4,7 +4,7 @@
  * Open Graph and structured data are all built from it.
  */
 export const SITE = {
-  name: "DishCart",
+  name: "Dishcart",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://dishcart.in").replace(/\/+$/, ""),
   // Where "Book a demo" goes. Set before launch.
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@dishcart.in",

@@ -96,6 +96,315 @@ p {
   border-radius: 6px;
 }
 
+/* ───────────── Motion ─────────────
+ * Only transform / opacity animate (GPU-friendly, no layout work). Ease-out for things arriving,
+ * ease-in-out for loops. Everything stops for reduced-motion users (bottom of file).
+ */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  interpolate-size: allow-keywords; /* lets <details> animate to height:auto where supported */
+}
+
+/* Scroll reveal: hidden only when JS is on (.js is set in <head>), so crawlers and no-JS see everything. */
+.js:not(.no-motion) [data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s var(--ease-out),
+    transform 0.7s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.js:not(.no-motion) [data-reveal="scale"] {
+  transform: translateY(14px) scale(0.96);
+}
+.js:not(.no-motion) [data-reveal][data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero headline: words rise in one after another on load */
+.word {
+  display: inline-block;
+  animation: word-in 0.8s var(--ease-out) both;
+  animation-delay: calc(120ms + var(--i, 0) * 80ms);
+}
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+  }
+}
+.fade-up {
+  animation: word-in 0.8s var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Hero background: two soft colour blobs drifting slowly, over a faint grid */
+.aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+.aurora::before,
+.aurora::after {
+  content: "";
+  position: absolute;
+  width: 46vmax;
+  height: 46vmax;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+  will-change: transform;
+}
+.aurora::before {
+  background: color-mix(in oklab, var(--brand) 38%, transparent);
+  top: -18vmax;
+  right: -10vmax;
+  animation: drift-a 18s var(--ease-io) infinite alternate;
+}
+.aurora::after {
+  background: color-mix(in oklab, #f5b638 30%, transparent);
+  bottom: -22vmax;
+  left: -14vmax;
+  animation: drift-b 22s var(--ease-io) infinite alternate;
+}
+@keyframes drift-a {
+  to {
+    transform: translate(-8vmax, 6vmax) scale(1.12);
+  }
+}
+@keyframes drift-b {
+  to {
+    transform: translate(10vmax, -5vmax) scale(0.92);
+  }
+}
+.grid-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--ink) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--ink) 6%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
+}
+
+/* Floating product mock-ups */
+.float {
+  animation: float 7s var(--ease-io) infinite alternate;
+  animation-delay: var(--d, 0s);
+}
+@keyframes float {
+  to {
+    transform: translateY(-12px);
+  }
+}
+/* cooking progress bar on the kitchen ticket, refilling forever */
+.cook-bar {
+  transform-origin: left;
+  animation: cook 4.5s var(--ease-io) infinite;
+}
+@keyframes cook {
+  0% {
+    transform: scaleX(0.05);
+  }
+  85%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+/* "dish ready" alert sliding in, waiting, sliding out */
+.toast-loop {
+  animation: toast 6s var(--ease-out) infinite;
+}
+@keyframes toast {
+  0%,
+  8% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  16%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+/* shimmer across the UPI button */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: shimmer 3.2s var(--ease-io) infinite;
+}
+@keyframes shimmer {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+.pulse-dot {
+  animation: pulse 1.8s var(--ease-out) infinite;
+}
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--brand) 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+/* Endless strip of feature chips; edges fade out; pauses on hover */
+.marquee {
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 38s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Animated cards: cursor-following glow + glowing border, lift on hover (pointer devices only) */
+.card {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  transition:
+    transform 0.35s var(--ease-out),
+    box-shadow 0.35s var(--ease-out),
+    border-color 0.35s;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklab, var(--brand) 13%, transparent), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), var(--brand), transparent 60%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+.card .card-icon {
+  transition: transform 0.45s var(--ease-out);
+}
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lift);
+  }
+  .card:hover::before,
+  .card:hover::after {
+    opacity: 1;
+  }
+  .card:hover .card-icon {
+    transform: rotate(-8deg) scale(1.1);
+  }
+}
+
+/* How-it-works line drawing itself across the steps */
+.draw-line {
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 1.4s var(--ease-out) 0.2s;
+}
+[data-shown] .draw-line,
+.no-motion .draw-line,
+html:not(.js) .draw-line {
+  transform: scaleX(1);
+}
+
+/* CTA: slowly rotating gradient border */
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.ring {
+  background:
+    linear-gradient(var(--ink), var(--ink)) padding-box,
+    conic-gradient(from var(--angle), var(--brand), #f5b638, var(--brand), transparent 70%, var(--brand)) border-box;
+  border: 2px solid transparent;
+  animation: spin-angle 6s linear infinite;
+}
+@keyframes spin-angle {
+  to {
+    --angle: 360deg;
+  }
+}
+
+/* Header gains a shadow once scrolled */
+header[data-elevate] {
+  transition:
+    box-shadow 0.3s,
+    background-color 0.3s;
+}
+header[data-scrolled] {
+  box-shadow: 0 6px 24px -14px rgb(0 0 0 / 0.35);
+}
+
+/* Smooth FAQ open/close where the browser supports it */
+.faq::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 0.35s var(--ease-out),
+    content-visibility 0.35s allow-discrete;
+}
+.faq[open]::details-content {
+  block-size: auto;
+}
+
+/* Mobile menu */
+.mobile-menu summary::-webkit-details-marker {
+  display: none;
+}
+.mobile-menu[open] .menu-panel {
+  animation: word-in 0.3s var(--ease-out) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -105,5 +414,12 @@ p {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+  .js [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .draw-line {
+    transform: scaleX(1);
   }
 }

@@ -5,7 +5,7 @@ import { fontVariables } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Restro", template: "%s · Restro" },
+  title: { default: "Dishcart", template: "%s · Dishcart" },
   description: "Restaurant management: QR ordering, kitchen screens, billing and reports.",
   icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
   manifest: "/manifest.webmanifest",

@@ -3,9 +3,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design: "Restro" — colours from the logo. Tomato orange (the cloche) for actions and highlights,
+ * Design: "Dishcart" — colours from the logo. Tomato orange (the cloche) for actions and highlights,
  * navy ink (the fork and chart), warm cream canvas with white cards. Figtree for headings (it matches
- * the lowercase "restro" wordmark), Inter for text and numbers. Pill buttons, 16px cards.
+ * the lowercase "dishcart" wordmark), Inter for text and numbers. Pill buttons, 16px cards.
  * Status colours (fresh / warn / late) stay separate so a kitchen sees "late" at a glance.
  * Motion is CSS-only and animates transform/opacity only (cheap on low-end phones); it switches
  * off for people who ask for reduced motion.
@@ -447,7 +447,7 @@ h3 {
   animation: float 8s ease-in-out 1s infinite;
 }
 
-/* Logo intro (RestroMark animated) */
+/* Logo intro (DishcartMark animated) */
 .mark-animated .mark-lid {
   transform-box: fill-box;
   transform-origin: 80% 100%;

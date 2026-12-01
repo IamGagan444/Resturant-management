@@ -1,5 +1,5 @@
 import { ChefHat, CheckCircle2, QrCode, ReceiptText } from "lucide-react";
-import { RestroMark } from "./RestroMark";
+import { DishcartMark } from "./DishcartMark";
 
 const FEATURES = [
   { icon: QrCode, text: "QR ordering in four languages" },
@@ -23,9 +23,9 @@ export function AuthAside() {
 
       <div className="relative flex animate-rise items-center gap-3">
         <span className="grid h-14 w-14 place-items-center rounded-2xl bg-cream text-navy shadow-lift">
-          <RestroMark className="h-11 w-11" animated />
+          <DishcartMark className="h-11 w-11" animated />
         </span>
-        <span className="font-display text-3xl font-bold tracking-tight">restro</span>
+        <span className="font-display text-3xl font-bold tracking-tight">dishcart</span>
       </div>
 
       {/* two order tickets drifting gently, like a kitchen rail */}

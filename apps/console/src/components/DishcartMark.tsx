@@ -1,10 +1,10 @@
 /**
- * The Restro mark (fork + cloche + growth chart), drawn as SVG so it stays sharp at any size and
+ * The Dishcart mark (fork + cloche + growth chart), drawn as SVG so it stays sharp at any size and
  * weighs ~1 KB instead of a 650 KB PNG. Navy parts use `currentColor`, so the mark follows the
  * text colour (navy on cream, cream on dark); the cloche and dot use the brand orange.
  * `animated` plays a one-off intro: the lid lifts, the trend line draws, the dot pops.
  */
-export function RestroMark({ className = "h-9 w-9", animated = false }: { className?: string; animated?: boolean }) {
+export function DishcartMark({ className = "h-9 w-9", animated = false }: { className?: string; animated?: boolean }) {
   return (
     <svg
       viewBox="0 0 100 100"
@@ -39,12 +39,12 @@ export function RestroMark({ className = "h-9 w-9", animated = false }: { classN
   );
 }
 
-/** Mark + "restro" wordmark, for sign-in screens and headers. */
-export function RestroLogo({ className = "", markClass = "h-10 w-10", animated = false }: { className?: string; markClass?: string; animated?: boolean }) {
+/** Mark + "dishcart" wordmark, for sign-in screens and headers. */
+export function DishcartLogo({ className = "", markClass = "h-10 w-10", animated = false }: { className?: string; markClass?: string; animated?: boolean }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <RestroMark className={markClass} animated={animated} />
-      <span className="font-display text-2xl leading-none font-bold tracking-tight">restro</span>
+      <DishcartMark className={markClass} animated={animated} />
+      <span className="font-display text-2xl leading-none font-bold tracking-tight">dishcart</span>
     </span>
   );
 }

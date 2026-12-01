@@ -106,7 +106,7 @@ self.addEventListener("push", (event) => {
       const onScreen = await handledOnScreen(wins);
       // iPhone has no `renotify`: replacing an alert can be quiet, so take the old one away and post a new one
       if (IOS) for (const n of await self.registration.getNotifications().catch(() => [])) n.close();
-      return self.registration.showNotification(p.title || "Restro", {
+      return self.registration.showNotification(p.title || "Dishcart", {
         body: p.body || "Something is waiting for you",
         icon: "/icon-192.png",
         badge: "/icon-192.png",

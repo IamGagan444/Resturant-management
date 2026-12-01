@@ -73,7 +73,7 @@ export function verifyTotp(secretB32: string, code: string, now = Date.now()): n
   return match;
 }
 
-export function otpauthUrl(secretB32: string, account: string, issuer = "Restro"): string {
+export function otpauthUrl(secretB32: string, account: string, issuer = "Dishcart"): string {
   const label = encodeURIComponent(`${issuer}:${account}`);
   return `otpauth://totp/${label}?secret=${secretB32}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=${DIGITS}&period=${STEP_SEC}`;
 }

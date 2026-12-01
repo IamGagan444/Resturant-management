@@ -1,6 +1,6 @@
 {
-  "name": "Restro — Restaurant Console",
-  "short_name": "Restro",
+  "name": "Dishcart — Restaurant Console",
+  "short_name": "Dishcart",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fbf7f1",

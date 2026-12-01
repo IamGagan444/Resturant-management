@@ -66,7 +66,7 @@ export function AlertsBar({ enabled, waiting, shared }: { enabled: boolean; wait
     ask: "Turn on phone alerts, or you'll miss orders when the screen is locked or you're in another app.",
     paused: "You're off duty: this phone won't ring when locked.",
     blocked: "Alerts are blocked on this phone. Open the browser's site settings for this page (lock icon by the address, or App info → Notifications), allow notifications, then come back.",
-    "needs-install": "On iPhone: tap Share, then Add to Home Screen. Open Restro from the new icon and turn on alerts there.",
+    "needs-install": "On iPhone: tap Share, then Add to Home Screen. Open Dishcart from the new icon and turn on alerts there.",
     unsupported: "This browser can't ring when the phone is locked. Use Chrome on Android, or an iPhone with iOS 16.4 or newer.",
     error: "Couldn't turn on phone alerts. Check the internet and try again.",
   }[status];

@@ -9,7 +9,7 @@ import { onRejected } from "@/lib/outbox";
 import { describeError } from "@/lib/errors";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
-import { RestroMark } from "../RestroMark";
+import { DishcartMark } from "../DishcartMark";
 import { ThemeMenuItems, ThemeToggle } from "../ThemeToggle";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "./dropdown-menu";
 
@@ -46,9 +46,9 @@ export function LinkButton({ variant = "outline", className = "", ...props }: Co
   return <Link className={cn(BUTTON_BASE, BUTTON_VARIANT[variant], className)} {...props} />;
 }
 
-/** Product mark (the Restro logo) used in headers and sign-in screens. */
+/** Product mark (the Dishcart logo) used in headers and sign-in screens. */
 export function BrandMark({ className = "h-10 w-10", animated = false }: { className?: string; animated?: boolean }) {
-  return <RestroMark className={className} animated={animated} />;
+  return <DishcartMark className={className} animated={animated} />;
 }
 
 /** Header link with an icon; the text hides on narrow phones so the bar never overflows. */

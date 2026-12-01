@@ -11,6 +11,9 @@ import {
   IndianRupee,
   Languages,
   LayoutDashboard,
+  Menu,
+  Plus,
+  Sparkles,
   PackageX,
   QrCode,
   ReceiptText,
@@ -19,6 +22,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { SITE, demoHref } from "@/site";
+import { Motion } from "./Motion";
 
 const STEPS = [
   { n: "1", title: "Guest taps or scans", body: "A tap on the NFC card (or a scan of its QR code) opens your menu in the phone's browser. Nothing to download, no sign-up." },
@@ -191,9 +195,21 @@ const JSON_LD = {
 };
 
 const btn =
-  "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold transition-[transform,background-color] duration-150 active:scale-[0.97]";
-const btnPrimary = `${btn} bg-brand text-brand-ink hover:brightness-110`;
-const btnGhost = `${btn} border border-line bg-surface text-ink hover:bg-sunken`;
+  "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold transition-[transform,filter,background-color] duration-200 active:scale-[0.97]";
+const btnPrimary = `${btn} bg-brand text-brand-ink shadow-[0_8px_24px_-10px_var(--brand)] hover:brightness-110`;
+const btnGhost = `${btn} border border-line bg-surface/80 text-ink backdrop-blur hover:bg-sunken`;
+
+/** Features that are new this season get a "New" badge. */
+const NEW = new Set(["Tap-to-order NFC cards", "3D & AR dishes", "Smart tags that sell", "Google review card", "Staff attendance, automatic"]);
+
+const CHIPS = ["NFC tap-to-order", "QR menus", "3D & AR dishes", "UPI payments", "Split bills", "GST invoices", "Kitchen display", "Waiter alerts", "Live stock", "Google reviews", "Staff attendance", "Works offline", "4 languages", "Day reports"];
+
+const STATS = [
+  { n: 1, suffix: " sec", label: "from tap to menu" },
+  { n: 0, suffix: "", label: "apps for guests to install" },
+  { n: 10, suffix: "", label: "smart tags to push dishes" },
+  { n: 4, suffix: "", label: "guest languages" },
+];
 
 function Logo() {
   return (
@@ -204,89 +220,135 @@ function Logo() {
   );
 }
 
+const NAV = [
+  { href: "#how-it-works", label: "How it works" },
+  { href: "#features", label: "Features" },
+  { href: "#faq", label: "FAQ" },
+];
+
 function Header() {
   return (
-    <header className="sticky top-0 z-20 border-b border-line/70 bg-bg/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <header data-elevate className="sticky top-0 z-30 border-b border-line/60 bg-bg/80 backdrop-blur-lg">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Logo />
-        <nav aria-label="Main" className="hidden items-center gap-7 text-sm font-medium text-muted md:flex">
-          <a href="#how-it-works" className="hover:text-ink">How it works</a>
-          <a href="#features" className="hover:text-ink">Features</a>
-          <a href="#faq" className="hover:text-ink">FAQ</a>
+        <nav aria-label="Main" className="hidden items-center gap-1 text-sm font-medium text-muted md:flex">
+          {NAV.map((l) => (
+            <a key={l.href} href={l.href} className="rounded-full px-3.5 py-2 transition-colors hover:bg-sunken hover:text-ink">
+              {l.label}
+            </a>
+          ))}
         </nav>
         <div className="flex items-center gap-2">
-          <a href={SITE.consoleUrl} className="hidden rounded-full px-4 py-2 text-sm font-semibold text-ink hover:bg-sunken sm:inline-flex">
+          <a href={SITE.consoleUrl} className="hidden rounded-full px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-sunken sm:inline-flex">
             Sign in
           </a>
-          <a href={demoHref} className="inline-flex rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink hover:brightness-110">
+          <a href={demoHref} className="hidden rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink transition hover:brightness-110 min-[400px]:inline-flex">
             Book a demo
           </a>
+          {/* phones: a menu that needs no JavaScript */}
+          <details data-mobile-menu className="mobile-menu relative md:hidden">
+            <summary className="grid size-10 cursor-pointer list-none place-items-center rounded-full border border-line bg-surface" aria-label="Menu">
+              <Menu className="size-5" aria-hidden="true" />
+            </summary>
+            <div className="menu-panel absolute right-0 top-12 w-60 rounded-2xl border border-line bg-surface p-2 shadow-lift">
+              {NAV.map((l) => (
+                <a key={l.href} href={l.href} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-sunken">
+                  {l.label}
+                </a>
+              ))}
+              <a href={SITE.consoleUrl} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-sunken">
+                Sign in
+              </a>
+              <a href={demoHref} className="mt-1 block rounded-xl bg-brand px-4 py-3 text-center text-[15px] font-semibold text-brand-ink">
+                Book a demo
+              </a>
+            </div>
+          </details>
         </div>
       </div>
     </header>
   );
 }
 
-/** Product preview built from markup (no screenshots to keep in sync): a guest's phone and a kitchen ticket. */
+/** Live product preview built from markup: a guest's phone ordering and the kitchen ticket it creates. */
 function HeroVisual() {
+  const lines: [string, string][] = [
+    ["Paneer Tikka", "₹280"],
+    ["Dal Makhani", "₹240"],
+    ["Butter Naan ×2", "₹120"],
+  ];
   return (
-    <div className="relative mx-auto w-full max-w-md lg:max-w-none" aria-hidden="true">
-      <div className="absolute -inset-6 -z-10 rounded-[3rem] bg-brand-soft blur-2xl" />
-      <div className="grid items-end gap-4 sm:grid-cols-[1fr_1.1fr]">
-        {/* phone (hidden on small phones: two mock-ups side by side don't fit at 375px) */}
-        <div className="hidden rounded-[2rem] border border-line bg-surface p-2.5 shadow-lift sm:block">
-          <div className="rounded-[1.5rem] bg-sunken p-3">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="font-display text-sm font-bold">Table 4</span>
-              <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-muted">EN · हिं</span>
-            </div>
-            {[
-              ["Paneer Tikka", "₹280"],
-              ["Dal Makhani", "₹240"],
-              ["Butter Naan ×2", "₹120"],
-            ].map(([dish, price]) => (
-              <div key={dish} className="mb-2 flex items-center justify-between rounded-xl bg-surface px-2.5 py-2 text-[11px]">
-                <span className="flex items-center gap-1.5">
-                  <span className="grid size-2.5 place-items-center rounded-[2px] border border-fresh">
-                    <span className="size-1 rounded-full bg-fresh" />
-                  </span>
-                  {dish}
+    <div className="relative mx-auto w-full max-w-[26rem] lg:max-w-none" aria-hidden="true">
+      <div className="grid grid-cols-[0.95fr_1.1fr] items-center gap-3 sm:gap-5">
+        {/* phone */}
+        <div className="float fade-up" style={{ "--d": "300ms" } as React.CSSProperties}>
+          <div className="rounded-[1.8rem] border border-line bg-surface p-2 shadow-lift sm:rounded-[2.2rem] sm:p-2.5">
+            <div className="rounded-[1.4rem] bg-sunken p-2.5 sm:rounded-[1.7rem] sm:p-3.5">
+              <div className="mb-2.5 flex items-center justify-between">
+                <span className="font-display text-xs font-bold sm:text-sm">Table 4</span>
+                <span className="flex items-center gap-1 rounded-full bg-surface px-1.5 py-0.5 text-[9px] font-semibold text-muted sm:text-[10px]">
+                  <Nfc className="size-3 text-brand" /> tapped
                 </span>
-                <span className="font-semibold">{price}</span>
               </div>
-            ))}
-            <div className="mt-3 rounded-full bg-brand py-2 text-center text-[11px] font-bold text-brand-ink">Pay ₹640 by UPI</div>
+              {lines.map(([dish, price], i) => (
+                <div
+                  key={dish}
+                  className="fade-up mb-1.5 flex items-center justify-between gap-1 rounded-lg bg-surface px-2 py-1.5 text-[10px] sm:mb-2 sm:rounded-xl sm:px-2.5 sm:py-2 sm:text-[11px]"
+                  style={{ "--d": `${600 + i * 180}ms` } as React.CSSProperties}
+                >
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span className="grid size-2.5 shrink-0 place-items-center rounded-[2px] border border-fresh">
+                      <span className="size-1 rounded-full bg-fresh" />
+                    </span>
+                    <span className="truncate">{dish}</span>
+                  </span>
+                  <span className="font-semibold">{price}</span>
+                </div>
+              ))}
+              <div className="shimmer mt-2.5 rounded-full bg-brand py-1.5 text-center text-[10px] font-bold text-brand-ink sm:py-2 sm:text-[11px]">Pay ₹640 by UPI</div>
+            </div>
           </div>
         </div>
-        {/* KDS ticket */}
+
+        {/* kitchen ticket + alert */}
         <div className="flex flex-col gap-3">
-          <div className="rounded-2xl border border-line bg-surface p-4 shadow-lift">
-            <div className="mb-3 flex items-center justify-between">
-              <span className="font-display text-base font-extrabold">T4 · KOT #128</span>
-              <span className="rounded-full bg-fresh/15 px-2 py-0.5 text-[11px] font-bold text-fresh">2 min</span>
+          <div className="float fade-up rounded-2xl border border-line bg-surface p-3 shadow-lift sm:p-4" style={{ "--d": "500ms" } as React.CSSProperties}>
+            <div className="mb-2.5 flex items-center justify-between gap-2">
+              <span className="whitespace-nowrap font-display text-sm font-extrabold sm:text-base">
+                <span className="hidden sm:inline">KOT </span>#128 · T4
+              </span>
+              <span className="flex items-center gap-1.5 rounded-full bg-fresh/15 px-2 py-0.5 text-[10px] font-bold text-fresh sm:text-[11px]">
+                <span className="pulse-dot size-1.5 rounded-full bg-fresh" />
+                live
+              </span>
             </div>
-            <ul className="space-y-2 text-[13px]">
-              <li className="flex items-center justify-between">
-                <span>Paneer Tikka</span>
-                <span className="rounded-full bg-warn/15 px-2 py-0.5 text-[11px] font-semibold text-warn">Cooking</span>
+            <ul className="space-y-2 text-[11px] sm:text-[13px]">
+              <li>
+                <div className="flex items-center justify-between">
+                  <span>Paneer Tikka</span>
+                  <span className="rounded-full bg-warn/15 px-2 py-0.5 text-[10px] font-semibold text-warn sm:text-[11px]">Cooking</span>
+                </div>
+                <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-sunken">
+                  <div className="cook-bar h-full rounded-full bg-warn" />
+                </div>
               </li>
               <li className="flex items-center justify-between">
                 <span>Dal Makhani</span>
-                <span className="rounded-full bg-fresh/15 px-2 py-0.5 text-[11px] font-semibold text-fresh">Ready</span>
+                <span className="rounded-full bg-fresh/15 px-2 py-0.5 text-[10px] font-semibold text-fresh sm:text-[11px]">Ready</span>
               </li>
               <li className="flex items-center justify-between">
                 <span>Butter Naan ×2</span>
-                <span className="rounded-full bg-sunken px-2 py-0.5 text-[11px] font-semibold text-muted">New</span>
+                <span className="rounded-full bg-sunken px-2 py-0.5 text-[10px] font-semibold text-muted sm:text-[11px]">New</span>
               </li>
             </ul>
           </div>
-          <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 shadow-soft">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand text-brand-ink">
+          <div className="toast-loop flex items-center gap-2.5 rounded-2xl border border-line bg-surface p-2.5 shadow-soft sm:gap-3 sm:p-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-brand-ink sm:size-9">
               <BellRing className="size-4" />
             </span>
-            <div className="text-[12px] leading-snug">
-              <div className="font-semibold">Dal Makhani ready</div>
-              <div className="text-muted">Ravi · pick up for T4</div>
+            <div className="min-w-0 text-[11px] leading-snug sm:text-[12px]">
+              <div className="truncate font-semibold">Dal Makhani ready</div>
+              <div className="truncate text-muted">Ravi · pick up for T4</div>
             </div>
           </div>
         </div>
@@ -297,71 +359,115 @@ function HeroVisual() {
 
 function SectionHead({ eyebrow, title, intro, id }: { eyebrow: string; title: string; intro?: string; id: string }) {
   return (
-    <div className="mx-auto mb-12 max-w-2xl text-center">
-      <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-brand">{eyebrow}</p>
-      <h2 id={id} className="text-3xl font-extrabold sm:text-4xl">
+    <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-14" data-reveal>
+      <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand">
+        <Sparkles className="size-3.5" aria-hidden="true" />
+        {eyebrow}
+      </p>
+      <h2 id={id} className="text-[1.75rem] font-extrabold leading-tight sm:text-4xl lg:text-[2.6rem]">
         {title}
       </h2>
-      {intro && <p className="mt-4 text-lg text-muted">{intro}</p>}
+      {intro && <p className="mt-4 text-base text-muted sm:text-lg">{intro}</p>}
     </div>
   );
 }
+
+const HEADLINE = ["Tap.", "Order.", "Cook.", "Pay."];
 
 export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
+      <Motion />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-brand focus:px-4 focus:py-2 focus:text-brand-ink">
         Skip to content
       </a>
       <Header />
 
       <main id="main" className="overflow-x-clip">
-        {/* Hero */}
-        <section className="mx-auto grid max-w-6xl items-center gap-14 px-4 pb-20 pt-14 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-24">
-          <div className="animate-rise">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-muted">
-              <span className="size-1.5 rounded-full bg-brand" /> Made for restaurants in India
-            </p>
-            <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-6xl">
-              QR ordering, kitchen display and billing. <span className="text-brand">One app.</span>
-            </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">
-              Guests scan, order and pay by UPI from the table. Orders reach the kitchen in a second, waiters know exactly what
-              to pick up, and you close the day with GST-ready reports. Even when the Wi-Fi drops.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href={demoHref} className={btnPrimary}>
-                Book a free demo <ArrowRight className="size-4" />
-              </a>
-              <a href="#how-it-works" className={btnGhost}>
-                See how it works
-              </a>
+        {/* ── Hero ── */}
+        <section className="relative isolate">
+          <div className="aurora" />
+          <div className="grid-bg" />
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pt-24">
+            <div className="text-center lg:text-left">
+              <p className="fade-up mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-xs font-semibold text-muted backdrop-blur">
+                <span className="pulse-dot size-1.5 rounded-full bg-brand" /> Restaurant software made for India
+              </p>
+              <h1 className="text-[2.6rem] font-extrabold leading-[1.02] min-[400px]:text-5xl sm:text-6xl lg:text-[4.2rem]">
+                <span className="sr-only">Tap, order, cook, pay: </span>
+                <span aria-hidden="true">
+                  {HEADLINE.map((w, i) => (
+                    <span key={w} className={`word ${i === 3 ? "text-brand" : ""}`} style={{ "--i": i } as React.CSSProperties}>
+                      {w}&nbsp;
+                    </span>
+                  ))}
+                </span>
+                <span className="fade-up mt-3 block text-[1.35rem] font-bold leading-snug text-muted sm:text-3xl lg:text-[2rem]" style={{ "--d": "520ms" } as React.CSSProperties}>
+                  QR &amp; NFC ordering, kitchen display and billing in one app.
+                </span>
+              </h1>
+              <p className="fade-up mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg lg:mx-0" style={{ "--d": "650ms" } as React.CSSProperties}>
+                Guests tap the table card, order and pay by UPI. Orders reach the kitchen in a second, waiters know exactly what to pick up, and you close the day
+                with GST-ready reports. Even when the Wi-Fi drops.
+              </p>
+              <div className="fade-up mt-8 flex flex-col justify-center gap-3 min-[400px]:flex-row lg:justify-start" style={{ "--d": "780ms" } as React.CSSProperties}>
+                <a href={demoHref} className={`${btnPrimary} group`}>
+                  Book a free demo <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                </a>
+                <a href="#how-it-works" className={btnGhost}>
+                  See how it works
+                </a>
+              </div>
+              <ul className="fade-up mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted lg:justify-start" style={{ "--d": "900ms" } as React.CSSProperties}>
+                {["No app for guests", "Runs on phones you have", "UPI to your own bank"].map((t) => (
+                  <li key={t} className="flex items-center gap-1.5">
+                    <Check className="size-4 text-brand" /> {t}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-              {["Tap or scan: no app for guests", "Runs on phones you already have", "UPI to your own account"].map((t) => (
-                <li key={t} className="flex items-center gap-1.5">
-                  <Check className="size-4 text-brand" /> {t}
-                </li>
-              ))}
-            </ul>
+            <HeroVisual />
           </div>
-          <HeroVisual />
+
+          {/* endless feature strip */}
+          <div className="marquee overflow-hidden border-y border-line bg-surface/70 py-4 backdrop-blur" aria-hidden="true">
+            <div className="marquee-track gap-3">
+              {[...CHIPS, ...CHIPS].map((c, i) => (
+                <span key={i} className="mx-1.5 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-bg px-4 py-2 text-sm font-medium">
+                  <span className="size-1.5 rounded-full bg-brand" />
+                  {c}
+                </span>
+              ))}
+            </div>
+          </div>
         </section>
 
-        {/* How it works */}
-        <section aria-labelledby="how-title" id="how-it-works" className="border-y border-line bg-surface py-20">
+        {/* ── Numbers ── */}
+        <section aria-label="At a glance" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+          <dl className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {STATS.map((s, i) => (
+              <div key={s.label} data-reveal="scale" style={{ "--i": i } as React.CSSProperties} className="card flex flex-col-reverse rounded-2xl p-5 text-center sm:p-7" data-spotlight>
+                <dt className="mt-1 text-sm text-muted">{s.label}</dt>
+                <dd className="font-display text-4xl font-extrabold tabular-nums text-ink sm:text-5xl">
+                  <span data-count={s.n}>{s.n}</span>
+                  <span className="text-brand">{s.suffix}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        {/* ── How it works ── */}
+        <section aria-labelledby="how-title" id="how-it-works" className="border-y border-line bg-surface py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <SectionHead
-              id="how-title"
-              eyebrow="How it works"
-              title="From table to kitchen to bill, without a single paper KOT"
-              intro="Every order follows the same four steps, and everyone (guest, cook, waiter, cashier) sees it move live."
-            />
-            <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {STEPS.map((s) => (
-                <li key={s.n} className="rounded-2xl border border-line bg-bg p-6">
-                  <span className="mb-4 grid size-10 place-items-center rounded-full bg-brand font-display text-lg font-extrabold text-brand-ink">
+            <SectionHead id="how-title" eyebrow="How it works" title="From table to kitchen to bill, without a single paper KOT" intro="Every order follows four steps, and everyone (guest, cook, waiter, cashier) sees it move live." />
+            <ol className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-reveal>
+              {/* the line that draws itself behind the step numbers (desktop) */}
+              <span className="draw-line absolute left-[12.5%] right-[12.5%] top-11 hidden h-0.5 rounded-full bg-gradient-to-r from-brand via-[#f5b638] to-brand lg:block" aria-hidden="true" />
+              {STEPS.map((s, i) => (
+                <li key={s.n} data-reveal style={{ "--i": i + 1 } as React.CSSProperties} className="card relative rounded-3xl bg-bg p-6 text-center lg:text-left" data-spotlight>
+                  <span className="card-icon relative mx-auto mb-5 grid size-11 place-items-center rounded-full bg-brand font-display text-lg font-extrabold text-brand-ink shadow-[0_0_0_6px_var(--bg)] lg:mx-0">
                     {s.n}
                   </span>
                   <h3 className="mb-2 text-lg font-bold">{s.title}</h3>
@@ -372,21 +478,19 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Features */}
-        <section aria-labelledby="features-title" id="features" className="py-20">
+        {/* ── Features ── */}
+        <section aria-labelledby="features-title" id="features" className="py-16 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <SectionHead
-              id="features-title"
-              eyebrow="Features"
-              title="Everything a busy restaurant needs on a Saturday night"
-              intro="Built so staff learn it in minutes: one or two taps for everything they do all day."
-            />
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURES.map(({ icon: Icon, title, body }) => (
-                <article key={title} className="rounded-2xl border border-line bg-surface p-6 shadow-soft">
-                  <span className="mb-4 grid size-11 place-items-center rounded-xl bg-brand-soft text-brand">
-                    <Icon className="size-5" aria-hidden="true" />
-                  </span>
+            <SectionHead id="features-title" eyebrow="Features" title="Everything a busy restaurant needs on a Saturday night" intro="Built so staff learn it in minutes: one or two taps for everything they do all day." />
+            <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+              {FEATURES.map(({ icon: Icon, title, body }, i) => (
+                <article key={title} data-reveal data-spotlight style={{ "--i": i % 3 } as React.CSSProperties} className="card rounded-3xl p-6 shadow-soft">
+                  <div className="mb-5 flex items-center justify-between">
+                    <span className="card-icon grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand">
+                      <Icon className="size-6" aria-hidden="true" />
+                    </span>
+                    {NEW.has(title) && <span className="rounded-full bg-brand px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-brand-ink">New</span>}
+                  </div>
                   <h3 className="mb-2 text-lg font-bold">{title}</h3>
                   <p className="text-[15px] leading-relaxed text-muted">{body}</p>
                 </article>
@@ -395,18 +499,19 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Roles */}
-        <section aria-labelledby="roles-title" className="border-y border-line bg-surface py-20">
+        {/* ── Roles ── */}
+        <section aria-labelledby="roles-title" className="border-y border-line bg-surface py-16 sm:py-24">
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
-            <div>
-              <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-brand">For your whole team</p>
-              <h2 id="roles-title" className="text-3xl font-extrabold sm:text-4xl">
+            <div data-reveal className="text-center lg:text-left">
+              <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-line bg-bg px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand">
+                <Sparkles className="size-3.5" aria-hidden="true" />
+                For your whole team
+              </p>
+              <h2 id="roles-title" className="text-[1.75rem] font-extrabold leading-tight sm:text-4xl">
                 Every person gets a screen made for their job
               </h2>
-              <p className="mt-4 text-lg text-muted">
-                Pair a device once, then staff tap their face and enter a PIN. No shared passwords, and owners can see who did what.
-              </p>
-              <ul className="mt-6 space-y-3 text-[15px]">
+              <p className="mt-4 text-base text-muted sm:text-lg">Pair a device once, then staff tap their name and enter a PIN. No shared passwords, and owners can see who did what.</p>
+              <ul className="mx-auto mt-6 max-w-md space-y-3 text-left text-[15px] lg:mx-0">
                 <li className="flex gap-3">
                   <ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden="true" />
                   <span>Audit log of every void, cancellation, discount and price change, with who, when and why.</span>
@@ -418,8 +523,8 @@ export default function Home() {
               </ul>
             </div>
             <dl className="grid gap-4 sm:grid-cols-2">
-              {ROLES.map((r) => (
-                <div key={r.who} className="rounded-2xl border border-line bg-bg p-5">
+              {ROLES.map((r, i) => (
+                <div key={r.who} data-reveal="scale" data-spotlight style={{ "--i": i } as React.CSSProperties} className="card rounded-3xl bg-bg p-6">
                   <dt className="mb-1.5 font-display text-lg font-bold">{r.who}</dt>
                   <dd className="text-[15px] leading-relaxed text-muted">{r.what}</dd>
                 </div>
@@ -428,37 +533,38 @@ export default function Home() {
           </div>
         </section>
 
-        {/* FAQ */}
-        <section aria-labelledby="faq-title" id="faq" className="py-20">
+        {/* ── FAQ ── */}
+        <section aria-labelledby="faq-title" id="faq" className="py-16 sm:py-24">
           <div className="mx-auto max-w-3xl px-4 sm:px-6">
             <SectionHead id="faq-title" eyebrow="FAQ" title="Questions restaurant owners ask us" />
-            <div className="divide-y divide-line rounded-2xl border border-line bg-surface">
-              {FAQ.map((f) => (
-                <details key={f.q} className="group px-6 py-5">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-[17px] font-bold [&::-webkit-details-marker]:hidden">
+            <div className="space-y-3">
+              {FAQ.map((f, i) => (
+                <details key={f.q} data-reveal style={{ "--i": i % 4 } as React.CSSProperties} className="faq group rounded-2xl border border-line bg-surface px-5 py-4 transition-colors open:border-brand/40 sm:px-6">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-1 font-display text-base font-bold sm:text-[17px] [&::-webkit-details-marker]:hidden">
                     <h3>{f.q}</h3>
-                    <span className="text-xl text-muted transition-transform duration-200 group-open:rotate-45" aria-hidden="true">
-                      +
+                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-sunken text-muted transition-transform duration-300 group-open:rotate-45 group-open:bg-brand group-open:text-brand-ink" aria-hidden="true">
+                      <Plus className="size-4" />
                     </span>
                   </summary>
-                  <p className="mt-3 text-[15px] leading-relaxed text-muted">{f.a}</p>
+                  <p className="pb-2 pt-3 text-[15px] leading-relaxed text-muted">{f.a}</p>
                 </details>
               ))}
             </div>
           </div>
         </section>
 
-        {/* CTA */}
-        <section aria-labelledby="cta-title" className="px-4 pb-24 sm:px-6">
-          <div className="mx-auto max-w-6xl rounded-[2rem] bg-ink px-6 py-16 text-center text-bg sm:px-12">
-            <h2 id="cta-title" className="text-3xl font-extrabold sm:text-4xl">
+        {/* ── CTA ── */}
+        <section aria-labelledby="cta-title" className="px-4 pb-20 sm:px-6 sm:pb-28">
+          <div data-reveal="scale" className="ring relative isolate mx-auto max-w-6xl overflow-hidden rounded-[2rem] px-6 py-14 text-center text-bg sm:px-12 sm:py-20">
+            <div className="aurora opacity-60" />
+            <h2 id="cta-title" className="text-[1.75rem] font-extrabold leading-tight sm:text-4xl lg:text-5xl">
               See your own menu running in {SITE.name}
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-lg opacity-75">
-              Book a 20-minute demo. We set up your menu and tables and show you the full flow, from QR scan to GST bill.
+            <p className="mx-auto mt-4 max-w-xl text-base opacity-75 sm:text-lg">
+              Book a 20-minute demo. We set up your menu and tables and show you the full flow, from the first tap to the GST bill.
             </p>
-            <a href={demoHref} className={`${btnPrimary} mt-8`}>
-              Book a free demo <ArrowRight className="size-4" />
+            <a href={demoHref} className={`${btnPrimary} group mt-8`}>
+              Book a free demo <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
             </a>
           </div>
         </section>
@@ -471,13 +577,23 @@ export default function Home() {
             <p>Restaurant ordering, kitchen display and billing software for India.</p>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
-            <a href="#features" className="hover:text-ink">Features</a>
-            <a href="#faq" className="hover:text-ink">FAQ</a>
-            <a href={`mailto:${SITE.email}`} className="hover:text-ink">{SITE.email}</a>
-            <a href={SITE.consoleUrl} className="hover:text-ink">Sign in</a>
+            <a href="#features" className="hover:text-ink">
+              Features
+            </a>
+            <a href="#faq" className="hover:text-ink">
+              FAQ
+            </a>
+            <a href={`mailto:${SITE.email}`} className="hover:text-ink">
+              {SITE.email}
+            </a>
+            <a href={SITE.consoleUrl} className="hover:text-ink">
+              Sign in
+            </a>
           </nav>
         </div>
-        <p className="pb-8 text-center text-xs text-muted">© {new Date().getFullYear()} {SITE.name}</p>
+        <p className="pb-8 text-center text-xs text-muted">
+          © {new Date().getFullYear()} {SITE.name}
+        </p>
       </footer>
     </>
   );

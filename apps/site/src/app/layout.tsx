@@ -4,7 +4,9 @@ import { fontVariables } from "./fonts";
 import "./globals.css";
 
 // Same key as the guest app and console, so a saved light/dark choice carries over on one domain.
-const THEME_SCRIPT = `(function(){try{var p=localStorage.getItem("rms.theme");var d=p==="dark"||(p!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);var r=document.documentElement;r.classList.toggle("dark",d);r.classList.toggle("light",!d)}catch(e){}})()`;
+// Also marks JS as on (.js lets scroll reveals start hidden) with a safety net: if the motion script hasn't started
+// within 3 s (blocked or crashed), .no-motion shows everything, so content is never stuck invisible.
+const THEME_SCRIPT = `(function(){var r=document.documentElement;r.classList.add("js");setTimeout(function(){if(!r.dataset.motionReady)r.classList.add("no-motion")},3000);try{var p=localStorage.getItem("rms.theme");var d=p==="dark"||(p!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);r.classList.toggle("dark",d);r.classList.toggle("light",!d)}catch(e){}})()`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),

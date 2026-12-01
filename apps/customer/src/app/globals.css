@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design: "Restro" — colours from the logo. Tomato orange for actions, navy ink, warm cream canvas,
+ * Design: "Dishcart" — colours from the logo. Tomato orange for actions, navy ink, warm cream canvas,
  * white cards. Figtree headings, Inter text. Food marks (veg / non-veg / egg) keep their legal colours.
  * Motion is CSS-only (transform/opacity) and switches off for reduced-motion users.
  * Fonts are self-hosted with next/font/local (app/fonts.ts); Indian scripts fall back to the system's Noto fonts.
