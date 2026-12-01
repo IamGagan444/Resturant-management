@@ -195,7 +195,7 @@ const JSON_LD = {
 };
 
 const btn =
-  "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold transition-[transform,filter,background-color] duration-200 active:scale-[0.97]";
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold sm:px-6 sm:py-3 sm:text-[15px] transition-[transform,filter,background-color] duration-200 active:scale-[0.97]";
 const btnPrimary = `${btn} bg-brand text-brand-ink shadow-[0_8px_24px_-10px_var(--brand)] hover:brightness-110`;
 const btnGhost = `${btn} border border-line bg-surface/80 text-ink backdrop-blur hover:bg-sunken`;
 
@@ -242,7 +242,7 @@ function Header() {
           <a href={SITE.consoleUrl} className="hidden rounded-full px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-sunken sm:inline-flex">
             Sign in
           </a>
-          <a href={demoHref} className="hidden rounded-full bg-brand px-4 py-2 text-sm font-semibold text-brand-ink transition hover:brightness-110 min-[400px]:inline-flex">
+          <a href={demoHref} className="hidden whitespace-nowrap rounded-full bg-brand px-3.5 py-1.5 text-[13px] font-semibold text-brand-ink transition hover:brightness-110 min-[400px]:inline-flex sm:px-4 sm:py-2 sm:text-sm">
             Book a demo
           </a>
           {/* phones: a menu that needs no JavaScript */}
@@ -359,15 +359,15 @@ function HeroVisual() {
 
 function SectionHead({ eyebrow, title, intro, id }: { eyebrow: string; title: string; intro?: string; id: string }) {
   return (
-    <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-14" data-reveal>
-      <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand">
+    <div className="mx-auto mb-8 max-w-2xl text-center sm:mb-14" data-reveal>
+      <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[11px] font-semibold sm:text-xs uppercase tracking-wider text-brand">
         <Sparkles className="size-3.5" aria-hidden="true" />
         {eyebrow}
       </p>
-      <h2 id={id} className="text-[1.75rem] font-extrabold leading-tight sm:text-4xl lg:text-[2.6rem]">
+      <h2 id={id} className="text-[1.45rem] font-extrabold leading-tight sm:text-4xl lg:text-[2.6rem]">
         {title}
       </h2>
-      {intro && <p className="mt-4 text-base text-muted sm:text-lg">{intro}</p>}
+      {intro && <p className="mt-3 text-[15px] text-muted sm:mt-4 sm:text-lg">{intro}</p>}
     </div>
   );
 }
@@ -389,12 +389,12 @@ export default function Home() {
         <section className="relative isolate">
           <div className="aurora" />
           <div className="grid-bg" />
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-12 sm:px-6 sm:pb-24 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pt-24">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-14 pt-9 sm:px-6 sm:pb-24 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pt-24">
             <div className="text-center lg:text-left">
-              <p className="fade-up mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-xs font-semibold text-muted backdrop-blur">
+              <p className="fade-up mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-[11px] sm:mb-5 sm:text-xs font-semibold text-muted backdrop-blur">
                 <span className="pulse-dot size-1.5 rounded-full bg-brand" /> Restaurant software made for India
               </p>
-              <h1 className="text-[2.6rem] font-extrabold leading-[1.02] min-[400px]:text-5xl sm:text-6xl lg:text-[4.2rem]">
+              <h1 className="text-[2.1rem] font-extrabold leading-[1.05] min-[400px]:text-[2.4rem] sm:text-5xl lg:text-[4.2rem]">
                 <span className="sr-only">Tap, order, cook, pay: </span>
                 <span aria-hidden="true">
                   {HEADLINE.map((w, i) => (
@@ -403,15 +403,15 @@ export default function Home() {
                     </span>
                   ))}
                 </span>
-                <span className="fade-up mt-3 block text-[1.35rem] font-bold leading-snug text-muted sm:text-3xl lg:text-[2rem]" style={{ "--d": "520ms" } as React.CSSProperties}>
+                <span className="fade-up mt-2.5 block text-[1.05rem] font-bold leading-snug text-muted sm:mt-3 sm:text-2xl lg:text-[2rem]" style={{ "--d": "520ms" } as React.CSSProperties}>
                   QR &amp; NFC ordering, kitchen display and billing in one app.
                 </span>
               </h1>
-              <p className="fade-up mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg lg:mx-0" style={{ "--d": "650ms" } as React.CSSProperties}>
+              <p className="fade-up mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-[15px] sm:mt-6 sm:text-lg lg:mx-0" style={{ "--d": "650ms" } as React.CSSProperties}>
                 Guests tap the table card, order and pay by UPI. Orders reach the kitchen in a second, waiters know exactly what to pick up, and you close the day
                 with GST-ready reports. Even when the Wi-Fi drops.
               </p>
-              <div className="fade-up mt-8 flex flex-col justify-center gap-3 min-[400px]:flex-row lg:justify-start" style={{ "--d": "780ms" } as React.CSSProperties}>
+              <div className="fade-up mx-auto mt-6 flex max-w-xs flex-col justify-center gap-2.5 sm:mt-8 sm:max-w-none sm:flex-row sm:gap-3 lg:justify-start" style={{ "--d": "780ms" } as React.CSSProperties}>
                 <a href={demoHref} className={`${btnPrimary} group`}>
                   Book a free demo <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
                 </a>
@@ -419,7 +419,7 @@ export default function Home() {
                   See how it works
                 </a>
               </div>
-              <ul className="fade-up mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted lg:justify-start" style={{ "--d": "900ms" } as React.CSSProperties}>
+              <ul className="fade-up mt-6 flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-[13px] text-muted sm:mt-8 sm:gap-x-6 sm:text-sm lg:justify-start" style={{ "--d": "900ms" } as React.CSSProperties}>
                 {["No app for guests", "Runs on phones you have", "UPI to your own bank"].map((t) => (
                   <li key={t} className="flex items-center gap-1.5">
                     <Check className="size-4 text-brand" /> {t}
@@ -431,10 +431,10 @@ export default function Home() {
           </div>
 
           {/* endless feature strip */}
-          <div className="marquee overflow-hidden border-y border-line bg-surface/70 py-4 backdrop-blur" aria-hidden="true">
+          <div className="marquee overflow-hidden border-y border-line bg-surface/70 py-3 sm:py-4 backdrop-blur" aria-hidden="true">
             <div className="marquee-track gap-3">
               {[...CHIPS, ...CHIPS].map((c, i) => (
-                <span key={i} className="mx-1.5 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-bg px-4 py-2 text-sm font-medium">
+                <span key={i} className="mx-1.5 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-bg px-3 py-1.5 text-[13px] font-medium sm:px-4 sm:py-2 sm:text-sm">
                   <span className="size-1.5 rounded-full bg-brand" />
                   {c}
                 </span>
@@ -444,12 +444,12 @@ export default function Home() {
         </section>
 
         {/* ── Numbers ── */}
-        <section aria-label="At a glance" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+        <section aria-label="At a glance" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-20">
           <dl className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {STATS.map((s, i) => (
-              <div key={s.label} data-reveal="scale" style={{ "--i": i } as React.CSSProperties} className="card flex flex-col-reverse rounded-2xl p-5 text-center sm:p-7" data-spotlight>
-                <dt className="mt-1 text-sm text-muted">{s.label}</dt>
-                <dd className="font-display text-4xl font-extrabold tabular-nums text-ink sm:text-5xl">
+              <div key={s.label} data-reveal="scale" style={{ "--i": i } as React.CSSProperties} className="card flex flex-col-reverse rounded-2xl p-4 text-center sm:p-7" data-spotlight>
+                <dt className="mt-1 text-xs text-muted sm:text-sm">{s.label}</dt>
+                <dd className="font-display text-3xl font-extrabold tabular-nums text-ink sm:text-5xl">
                   <span data-count={s.n}>{s.n}</span>
                   <span className="text-brand">{s.suffix}</span>
                 </dd>
@@ -459,19 +459,19 @@ export default function Home() {
         </section>
 
         {/* ── How it works ── */}
-        <section aria-labelledby="how-title" id="how-it-works" className="border-y border-line bg-surface py-16 sm:py-24">
+        <section aria-labelledby="how-title" id="how-it-works" className="border-y border-line bg-surface py-12 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <SectionHead id="how-title" eyebrow="How it works" title="From table to kitchen to bill, without a single paper KOT" intro="Every order follows four steps, and everyone (guest, cook, waiter, cashier) sees it move live." />
             <ol className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-reveal>
               {/* the line that draws itself behind the step numbers (desktop) */}
               <span className="draw-line absolute left-[12.5%] right-[12.5%] top-11 hidden h-0.5 rounded-full bg-gradient-to-r from-brand via-[#f5b638] to-brand lg:block" aria-hidden="true" />
               {STEPS.map((s, i) => (
-                <li key={s.n} data-reveal style={{ "--i": i + 1 } as React.CSSProperties} className="card relative rounded-3xl bg-bg p-6 text-center lg:text-left" data-spotlight>
-                  <span className="card-icon relative mx-auto mb-5 grid size-11 place-items-center rounded-full bg-brand font-display text-lg font-extrabold text-brand-ink shadow-[0_0_0_6px_var(--bg)] lg:mx-0">
+                <li key={s.n} data-reveal style={{ "--i": i + 1 } as React.CSSProperties} className="card relative rounded-3xl bg-bg p-5 text-center sm:p-6 lg:text-left" data-spotlight>
+                  <span className="card-icon relative mx-auto mb-4 grid size-10 place-items-center rounded-full bg-brand font-display text-base sm:mb-5 sm:size-11 sm:text-lg font-extrabold text-brand-ink shadow-[0_0_0_6px_var(--bg)] lg:mx-0">
                     {s.n}
                   </span>
-                  <h3 className="mb-2 text-lg font-bold">{s.title}</h3>
-                  <p className="text-[15px] leading-relaxed text-muted">{s.body}</p>
+                  <h3 className="mb-1.5 text-base font-bold sm:mb-2 sm:text-lg">{s.title}</h3>
+                  <p className="text-sm leading-relaxed text-muted sm:text-[15px]">{s.body}</p>
                 </li>
               ))}
             </ol>
@@ -479,20 +479,20 @@ export default function Home() {
         </section>
 
         {/* ── Features ── */}
-        <section aria-labelledby="features-title" id="features" className="py-16 sm:py-24">
+        <section aria-labelledby="features-title" id="features" className="py-12 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <SectionHead id="features-title" eyebrow="Features" title="Everything a busy restaurant needs on a Saturday night" intro="Built so staff learn it in minutes: one or two taps for everything they do all day." />
             <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
               {FEATURES.map(({ icon: Icon, title, body }, i) => (
-                <article key={title} data-reveal data-spotlight style={{ "--i": i % 3 } as React.CSSProperties} className="card rounded-3xl p-6 shadow-soft">
-                  <div className="mb-5 flex items-center justify-between">
-                    <span className="card-icon grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand">
+                <article key={title} data-reveal data-spotlight style={{ "--i": i % 3 } as React.CSSProperties} className="card rounded-3xl p-5 shadow-soft sm:p-6">
+                  <div className="mb-4 flex items-center justify-between sm:mb-5">
+                    <span className="card-icon grid size-11 sm:size-12 place-items-center rounded-2xl bg-brand-soft text-brand">
                       <Icon className="size-6" aria-hidden="true" />
                     </span>
                     {NEW.has(title) && <span className="rounded-full bg-brand px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-brand-ink">New</span>}
                   </div>
-                  <h3 className="mb-2 text-lg font-bold">{title}</h3>
-                  <p className="text-[15px] leading-relaxed text-muted">{body}</p>
+                  <h3 className="mb-1.5 text-base font-bold sm:mb-2 sm:text-lg">{title}</h3>
+                  <p className="text-sm leading-relaxed text-muted sm:text-[15px]">{body}</p>
                 </article>
               ))}
             </div>
@@ -500,18 +500,18 @@ export default function Home() {
         </section>
 
         {/* ── Roles ── */}
-        <section aria-labelledby="roles-title" className="border-y border-line bg-surface py-16 sm:py-24">
+        <section aria-labelledby="roles-title" className="border-y border-line bg-surface py-12 sm:py-24">
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
             <div data-reveal className="text-center lg:text-left">
               <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-line bg-bg px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand">
                 <Sparkles className="size-3.5" aria-hidden="true" />
                 For your whole team
               </p>
-              <h2 id="roles-title" className="text-[1.75rem] font-extrabold leading-tight sm:text-4xl">
+              <h2 id="roles-title" className="text-[1.45rem] font-extrabold leading-tight sm:text-4xl">
                 Every person gets a screen made for their job
               </h2>
-              <p className="mt-4 text-base text-muted sm:text-lg">Pair a device once, then staff tap their name and enter a PIN. No shared passwords, and owners can see who did what.</p>
-              <ul className="mx-auto mt-6 max-w-md space-y-3 text-left text-[15px] lg:mx-0">
+              <p className="mt-3 text-[15px] text-muted sm:mt-4 sm:text-lg">Pair a device once, then staff tap their name and enter a PIN. No shared passwords, and owners can see who did what.</p>
+              <ul className="mx-auto mt-5 max-w-md space-y-3 text-left text-sm sm:mt-6 sm:text-[15px] lg:mx-0">
                 <li className="flex gap-3">
                   <ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden="true" />
                   <span>Audit log of every void, cancellation, discount and price change, with who, when and why.</span>
@@ -524,9 +524,9 @@ export default function Home() {
             </div>
             <dl className="grid gap-4 sm:grid-cols-2">
               {ROLES.map((r, i) => (
-                <div key={r.who} data-reveal="scale" data-spotlight style={{ "--i": i } as React.CSSProperties} className="card rounded-3xl bg-bg p-6">
-                  <dt className="mb-1.5 font-display text-lg font-bold">{r.who}</dt>
-                  <dd className="text-[15px] leading-relaxed text-muted">{r.what}</dd>
+                <div key={r.who} data-reveal="scale" data-spotlight style={{ "--i": i } as React.CSSProperties} className="card rounded-3xl bg-bg p-5 sm:p-6">
+                  <dt className="mb-1 font-display text-base font-bold sm:mb-1.5 sm:text-lg">{r.who}</dt>
+                  <dd className="text-sm leading-relaxed text-muted sm:text-[15px]">{r.what}</dd>
                 </div>
               ))}
             </dl>
@@ -534,19 +534,19 @@ export default function Home() {
         </section>
 
         {/* ── FAQ ── */}
-        <section aria-labelledby="faq-title" id="faq" className="py-16 sm:py-24">
+        <section aria-labelledby="faq-title" id="faq" className="py-12 sm:py-24">
           <div className="mx-auto max-w-3xl px-4 sm:px-6">
             <SectionHead id="faq-title" eyebrow="FAQ" title="Questions restaurant owners ask us" />
             <div className="space-y-3">
               {FAQ.map((f, i) => (
-                <details key={f.q} data-reveal style={{ "--i": i % 4 } as React.CSSProperties} className="faq group rounded-2xl border border-line bg-surface px-5 py-4 transition-colors open:border-brand/40 sm:px-6">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-1 font-display text-base font-bold sm:text-[17px] [&::-webkit-details-marker]:hidden">
+                <details key={f.q} data-reveal style={{ "--i": i % 4 } as React.CSSProperties} className="faq group rounded-2xl border border-line bg-surface px-4 py-3.5 transition-colors open:border-brand/40 sm:px-6">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 py-0.5 font-display text-[15px] font-bold sm:gap-4 sm:py-1 sm:text-[17px] [&::-webkit-details-marker]:hidden">
                     <h3>{f.q}</h3>
                     <span className="grid size-8 shrink-0 place-items-center rounded-full bg-sunken text-muted transition-transform duration-300 group-open:rotate-45 group-open:bg-brand group-open:text-brand-ink" aria-hidden="true">
                       <Plus className="size-4" />
                     </span>
                   </summary>
-                  <p className="pb-2 pt-3 text-[15px] leading-relaxed text-muted">{f.a}</p>
+                  <p className="pb-2 pt-3 text-sm leading-relaxed text-muted sm:text-[15px]">{f.a}</p>
                 </details>
               ))}
             </div>
@@ -555,12 +555,12 @@ export default function Home() {
 
         {/* ── CTA ── */}
         <section aria-labelledby="cta-title" className="px-4 pb-20 sm:px-6 sm:pb-28">
-          <div data-reveal="scale" className="ring relative isolate mx-auto max-w-6xl overflow-hidden rounded-[2rem] px-6 py-14 text-center text-bg sm:px-12 sm:py-20">
+          <div data-reveal="scale" className="ring relative isolate mx-auto max-w-6xl overflow-hidden rounded-[2rem] px-5 py-11 text-center text-bg sm:px-12 sm:py-20">
             <div className="aurora opacity-60" />
-            <h2 id="cta-title" className="text-[1.75rem] font-extrabold leading-tight sm:text-4xl lg:text-5xl">
+            <h2 id="cta-title" className="text-[1.45rem] font-extrabold leading-tight sm:text-4xl lg:text-5xl">
               See your own menu running in {SITE.name}
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-base opacity-75 sm:text-lg">
+            <p className="mx-auto mt-3 max-w-xl text-[15px] opacity-75 sm:mt-4 sm:text-lg">
               Book a 20-minute demo. We set up your menu and tables and show you the full flow, from the first tap to the GST bill.
             </p>
             <a href={demoHref} className={`${btnPrimary} group mt-8`}>
