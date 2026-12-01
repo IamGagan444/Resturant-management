@@ -23,7 +23,7 @@ export default function AppleIcon() {
           letterSpacing: -3,
         }}
       >
-        KOT
+        DC
       </div>
     ),
     size,

@@ -4,12 +4,12 @@
  * Open Graph and structured data are all built from it.
  */
 export const SITE = {
-  name: "KOTsync",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://kotsync.com").replace(/\/+$/, ""),
+  name: "DishCart",
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://dishcart.in").replace(/\/+$/, ""),
   // Where "Book a demo" goes. Set before launch.
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@kotsync.com",
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@dishcart.in",
   // Address of the staff console (owners' "Sign in" link).
-  consoleUrl: process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://console.kotsync.com",
+  consoleUrl: process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://app.dishcart.in",
   // Google shows ~60 characters of a title (with the name) and ~155 of a description.
   title: "QR Ordering, Kitchen Display & Billing Software",
   description:
