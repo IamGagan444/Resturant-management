@@ -11,10 +11,17 @@ export const SITE = {
   // Address of the staff console (owners' "Sign in" link).
   consoleUrl: process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://app.dishcart.in",
   // Google shows ~60 characters of a title (with the name) and ~155 of a description.
-  title: "QR Ordering, Kitchen Display & Billing Software",
+  title: "Digital Menu, QR & NFC Ordering for Restaurants",
   description:
-    "Restaurant software for India: guests scan a QR code to order and pay by UPI, orders reach the kitchen display instantly, GST bills and reports built in.",
+    "Dishcart is a digital menu for restaurants: guests tap an NFC card or scan a QR code to order and pay by UPI. Kitchen display and GST billing built in.",
   keywords: [
+    "Dishcart",
+    "digital menu for restaurants",
+    "QR code menu for restaurants",
+    "NFC menu for restaurants",
+    "restaurant menu management software",
+    "digital restaurant ordering system",
+    "3D digital menu for restaurants",
     "QR code menu ordering",
     "restaurant POS India",
     "kitchen display system",
@@ -29,3 +36,28 @@ export const SITE = {
 } as const;
 
 export const demoHref = `mailto:${SITE.email}?subject=${encodeURIComponent(`${SITE.name} demo`)}`;
+
+/**
+ * Per-page metadata: unique title + description, a self-referencing canonical, and matching Open Graph / Twitter
+ * tags. The Open Graph image comes from app/opengraph-image.tsx for every page.
+ */
+export function pageMeta(o: { title: string; description: string; path: string; absoluteTitle?: boolean; type?: "website" | "article"; published?: string; updated?: string }) {
+  const full = o.absoluteTitle ? o.title : `${o.title} | ${SITE.name}`;
+  return {
+    title: o.absoluteTitle ? { absolute: o.title } : o.title,
+    description: o.description,
+    alternates: { canonical: o.path },
+    openGraph: {
+      type: o.type ?? "website",
+      url: o.path,
+      siteName: SITE.name,
+      title: full,
+      description: o.description,
+      locale: "en_IN",
+      // set explicitly: a page-level openGraph object replaces the inherited one, image included
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${SITE.name}: digital menu, QR & NFC ordering for restaurants` }],
+      ...(o.type === "article" && { publishedTime: o.published, modifiedTime: o.updated, authors: [`${SITE.url}/contact`] }),
+    },
+    twitter: { card: "summary_large_image" as const, title: full, description: o.description, images: ["/opengraph-image"] },
+  };
+}

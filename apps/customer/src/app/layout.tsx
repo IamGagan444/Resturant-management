@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: "Order at your table",
   description: "Scan, order and pay from your phone",
   icons: { icon: "/icon.svg" },
+  // Table pages, receipts and parcel tokens are private, per-visit pages: never in search results.
+  // (Caddy also sends X-Robots-Tag for the whole host. Public restaurant pages can opt back in later.)
+  robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
 };
 
 export const viewport: Viewport = {

@@ -18,20 +18,7 @@ export const metadata: Metadata = {
   creator: SITE.name,
   publisher: SITE.name,
   category: "business",
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    url: "/",
-    siteName: SITE.name,
-    title: `${SITE.name}: ${SITE.title}`,
-    description: SITE.description,
-    locale: "en_IN",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${SITE.name}: ${SITE.title}`,
-    description: SITE.description,
-  },
+  // canonical, Open Graph and Twitter tags are set per page (site.ts pageMeta), so no page inherits another's
   robots: {
     index: true,
     follow: true,

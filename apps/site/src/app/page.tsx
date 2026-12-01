@@ -11,7 +11,6 @@ import {
   IndianRupee,
   Languages,
   LayoutDashboard,
-  Menu,
   Plus,
   Sparkles,
   PackageX,
@@ -21,8 +20,17 @@ import {
   Smartphone,
   WifiOff,
 } from "lucide-react";
-import { SITE, demoHref } from "@/site";
-import { Motion } from "./Motion";
+import { SITE, demoHref, pageMeta } from "@/site";
+import { CtaBand, JsonLd, PageShell, btnGhost, btnPrimary } from "@/components/Chrome";
+import { LANDINGS } from "@/content/landings";
+import { POSTS } from "@/content/blog";
+
+export const metadata = pageMeta({
+  title: `${SITE.name}: ${SITE.title}`,
+  description: SITE.description,
+  path: "/",
+  absoluteTitle: true,
+});
 
 const STEPS = [
   { n: "1", title: "Guest taps or scans", body: "A tap on the NFC card (or a scan of its QR code) opens your menu in the phone's browser. Nothing to download, no sign-up." },
@@ -178,6 +186,7 @@ const JSON_LD = {
     },
     {
       "@type": "SoftwareApplication",
+      "@id": `${SITE.url}/#software`,
       name: SITE.name,
       url: SITE.url,
       applicationCategory: "BusinessApplication",
@@ -194,11 +203,6 @@ const JSON_LD = {
   ],
 };
 
-const btn =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-semibold sm:px-6 sm:py-3 sm:text-[15px] transition-[transform,filter,background-color] duration-200 active:scale-[0.97]";
-const btnPrimary = `${btn} bg-brand text-brand-ink shadow-[0_8px_24px_-10px_var(--brand)] hover:brightness-110`;
-const btnGhost = `${btn} border border-line bg-surface/80 text-ink backdrop-blur hover:bg-sunken`;
-
 /** Features that are new this season get a "New" badge. */
 const NEW = new Set(["Tap-to-order NFC cards", "3D & AR dishes", "Smart tags that sell", "Google review card", "Staff attendance, automatic"]);
 
@@ -210,65 +214,6 @@ const STATS = [
   { n: 10, suffix: "", label: "smart tags to push dishes" },
   { n: 4, suffix: "", label: "guest languages" },
 ];
-
-function Logo() {
-  return (
-    <a href="/" className="flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight" aria-label={`${SITE.name} home`}>
-      <img src="/icon.svg" alt="" width={32} height={32} className="rounded-lg" />
-      {SITE.name}
-    </a>
-  );
-}
-
-const NAV = [
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#features", label: "Features" },
-  { href: "#faq", label: "FAQ" },
-];
-
-function Header() {
-  return (
-    <header data-elevate className="sticky top-0 z-30 border-b border-line/60 bg-bg/80 backdrop-blur-lg">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <Logo />
-        <nav aria-label="Main" className="hidden items-center gap-1 text-sm font-medium text-muted md:flex">
-          {NAV.map((l) => (
-            <a key={l.href} href={l.href} className="rounded-full px-3.5 py-2 transition-colors hover:bg-sunken hover:text-ink">
-              {l.label}
-            </a>
-          ))}
-        </nav>
-        <div className="flex items-center gap-2">
-          <a href={SITE.consoleUrl} className="hidden rounded-full px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-sunken sm:inline-flex">
-            Sign in
-          </a>
-          <a href={demoHref} className="hidden whitespace-nowrap rounded-full bg-brand px-3.5 py-1.5 text-[13px] font-semibold text-brand-ink transition hover:brightness-110 min-[400px]:inline-flex sm:px-4 sm:py-2 sm:text-sm">
-            Book a demo
-          </a>
-          {/* phones: a menu that needs no JavaScript */}
-          <details data-mobile-menu className="mobile-menu relative md:hidden">
-            <summary className="grid size-10 cursor-pointer list-none place-items-center rounded-full border border-line bg-surface" aria-label="Menu">
-              <Menu className="size-5" aria-hidden="true" />
-            </summary>
-            <div className="menu-panel absolute right-0 top-12 w-60 rounded-2xl border border-line bg-surface p-2 shadow-lift">
-              {NAV.map((l) => (
-                <a key={l.href} href={l.href} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-sunken">
-                  {l.label}
-                </a>
-              ))}
-              <a href={SITE.consoleUrl} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-sunken">
-                Sign in
-              </a>
-              <a href={demoHref} className="mt-1 block rounded-xl bg-brand px-4 py-3 text-center text-[15px] font-semibold text-brand-ink">
-                Book a demo
-              </a>
-            </div>
-          </details>
-        </div>
-      </div>
-    </header>
-  );
-}
 
 /** Live product preview built from markup: a guest's phone ordering and the kitchen ticket it creates. */
 function HeroVisual() {
@@ -342,6 +287,7 @@ function HeroVisual() {
               </li>
             </ul>
           </div>
+          <div className="toast-clip">
           <div className="toast-loop flex items-center gap-2.5 rounded-2xl border border-line bg-surface p-2.5 shadow-soft sm:gap-3 sm:p-3">
             <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-brand-ink sm:size-9">
               <BellRing className="size-4" />
@@ -350,6 +296,7 @@ function HeroVisual() {
               <div className="truncate font-semibold">Dal Makhani ready</div>
               <div className="truncate text-muted">Ravi · pick up for T4</div>
             </div>
+          </div>
           </div>
         </div>
       </div>
@@ -372,42 +319,27 @@ function SectionHead({ eyebrow, title, intro, id }: { eyebrow: string; title: st
   );
 }
 
-const HEADLINE = ["Tap.", "Order.", "Cook.", "Pay."];
-
 export default function Home() {
   return (
-    <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
-      <Motion />
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-brand focus:px-4 focus:py-2 focus:text-brand-ink">
-        Skip to content
-      </a>
-      <Header />
-
-      <main id="main" className="overflow-x-clip">
+    <PageShell>
+      <JsonLd graph={JSON_LD["@graph"]} />
         {/* ── Hero ── */}
         <section className="relative isolate">
           <div className="aurora" />
-          <div className="grid-bg" />
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-14 pt-9 sm:px-6 sm:pb-24 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-10 lg:pt-24">
             <div className="text-center lg:text-left">
               <p className="fade-up mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 text-[11px] sm:mb-5 sm:text-xs font-semibold text-muted backdrop-blur">
                 <span className="pulse-dot size-1.5 rounded-full bg-brand" /> Restaurant software made for India
               </p>
               <h1 className="text-[2.1rem] font-extrabold leading-[1.05] min-[400px]:text-[2.4rem] sm:text-5xl lg:text-[4.2rem]">
-                <span className="sr-only">Tap, order, cook, pay: </span>
-                <span aria-hidden="true">
-                  {HEADLINE.map((w, i) => (
-                    <span key={w} className={`word ${i === 3 ? "text-brand" : ""}`} style={{ "--i": i } as React.CSSProperties}>
-                      {w}&nbsp;
-                    </span>
-                  ))}
+                <span className="fade-up block">
+                  Tap. Order. Cook. <span className="text-brand">Pay.</span>
                 </span>
-                <span className="fade-up mt-2.5 block text-[1.05rem] font-bold leading-snug text-muted sm:mt-3 sm:text-2xl lg:text-[2rem]" style={{ "--d": "520ms" } as React.CSSProperties}>
+                <span className="mt-2.5 block text-[1.05rem] font-bold leading-snug text-muted sm:mt-3 sm:text-2xl lg:text-[2rem]">
                   QR &amp; NFC ordering, kitchen display and billing in one app.
                 </span>
               </h1>
-              <p className="fade-up mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-[15px] sm:mt-6 sm:text-lg lg:mx-0" style={{ "--d": "650ms" } as React.CSSProperties}>
+              <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-muted sm:text-[15px] sm:mt-6 sm:text-lg lg:mx-0">
                 Guests tap the table card, order and pay by UPI. Orders reach the kitchen in a second, waiters know exactly what to pick up, and you close the day
                 with GST-ready reports. Even when the Wi-Fi drops.
               </p>
@@ -444,7 +376,7 @@ export default function Home() {
         </section>
 
         {/* ── Numbers ── */}
-        <section aria-label="At a glance" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-20">
+        <section aria-label="At a glance" className="lazy-section mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-20">
           <dl className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {STATS.map((s, i) => (
               <div key={s.label} data-reveal="scale" style={{ "--i": i } as React.CSSProperties} className="card flex flex-col-reverse rounded-2xl p-4 text-center sm:p-7" data-spotlight>
@@ -459,7 +391,7 @@ export default function Home() {
         </section>
 
         {/* ── How it works ── */}
-        <section aria-labelledby="how-title" id="how-it-works" className="border-y border-line bg-surface py-12 sm:py-24">
+        <section aria-labelledby="how-title" id="how-it-works" className="lazy-section border-y border-line bg-surface py-12 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <SectionHead id="how-title" eyebrow="How it works" title="From table to kitchen to bill, without a single paper KOT" intro="Every order follows four steps, and everyone (guest, cook, waiter, cashier) sees it move live." />
             <ol className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-reveal>
@@ -479,7 +411,7 @@ export default function Home() {
         </section>
 
         {/* ── Features ── */}
-        <section aria-labelledby="features-title" id="features" className="py-12 sm:py-24">
+        <section aria-labelledby="features-title" id="features" className="lazy-section py-12 sm:py-24">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <SectionHead id="features-title" eyebrow="Features" title="Everything a busy restaurant needs on a Saturday night" intro="Built so staff learn it in minutes: one or two taps for everything they do all day." />
             <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
@@ -500,7 +432,7 @@ export default function Home() {
         </section>
 
         {/* ── Roles ── */}
-        <section aria-labelledby="roles-title" className="border-y border-line bg-surface py-12 sm:py-24">
+        <section aria-labelledby="roles-title" className="lazy-section border-y border-line bg-surface py-12 sm:py-24">
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
             <div data-reveal className="text-center lg:text-left">
               <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-line bg-bg px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand">
@@ -534,7 +466,7 @@ export default function Home() {
         </section>
 
         {/* ── FAQ ── */}
-        <section aria-labelledby="faq-title" id="faq" className="py-12 sm:py-24">
+        <section aria-labelledby="faq-title" id="faq" className="lazy-section py-12 sm:py-24">
           <div className="mx-auto max-w-3xl px-4 sm:px-6">
             <SectionHead id="faq-title" eyebrow="FAQ" title="Questions restaurant owners ask us" />
             <div className="space-y-3">
@@ -553,48 +485,40 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── CTA ── */}
-        <section aria-labelledby="cta-title" className="px-4 pb-20 sm:px-6 sm:pb-28">
-          <div data-reveal="scale" className="ring relative isolate mx-auto max-w-6xl overflow-hidden rounded-[2rem] px-5 py-11 text-center text-bg sm:px-12 sm:py-20">
-            <div className="aurora opacity-60" />
-            <h2 id="cta-title" className="text-[1.45rem] font-extrabold leading-tight sm:text-4xl lg:text-5xl">
-              See your own menu running in {SITE.name}
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-[15px] opacity-75 sm:mt-4 sm:text-lg">
-              Book a 20-minute demo. We set up your menu and tables and show you the full flow, from the first tap to the GST bill.
-            </p>
-            <a href={demoHref} className={`${btnPrimary} group mt-8`}>
-              Book a free demo <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
-            </a>
+        {/* ── Solutions + guides: links into the keyword pages and the blog ── */}
+        <section aria-labelledby="solutions-title" className="lazy-section py-12 sm:py-24">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6">
+            <SectionHead id="solutions-title" eyebrow="Solutions" title="One platform, every way guests order" intro="Start with the part you need: each works on its own and together with the rest." />
+            <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+              {LANDINGS.map((p, i) => (
+                <a key={p.slug} href={`/${p.slug}`} data-reveal data-spotlight style={{ "--i": i % 3 } as React.CSSProperties} className="card group block rounded-3xl p-5 sm:p-6">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-brand">{p.eyebrow}</p>
+                  <h3 className="mt-2 font-display text-base font-bold sm:text-lg">{p.navLabel}</h3>
+                  <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{p.description}</p>
+                  <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand">
+                    Learn more <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                  </span>
+                </a>
+              ))}
+              <a href="/blog" data-reveal data-spotlight style={{ "--i": 2 } as React.CSSProperties} className="card group block rounded-3xl p-5 sm:p-6">
+                <p className="text-xs font-semibold uppercase tracking-wider text-brand">Guides</p>
+                <h3 className="mt-2 font-display text-base font-bold sm:text-lg">Restaurant guides</h3>
+                <ul className="mt-2 space-y-1.5 text-sm text-muted">
+                  {POSTS.slice(0, 3).map((p) => (
+                    <li key={p.slug} className="line-clamp-1">
+                      {p.title}
+                    </li>
+                  ))}
+                </ul>
+                <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-brand">
+                  Read the blog <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                </span>
+              </a>
+            </div>
           </div>
         </section>
-      </main>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex flex-col gap-2">
-            <Logo />
-            <p>Restaurant ordering, kitchen display and billing software for India.</p>
-          </div>
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
-            <a href="#features" className="hover:text-ink">
-              Features
-            </a>
-            <a href="#faq" className="hover:text-ink">
-              FAQ
-            </a>
-            <a href={`mailto:${SITE.email}`} className="hover:text-ink">
-              {SITE.email}
-            </a>
-            <a href={SITE.consoleUrl} className="hover:text-ink">
-              Sign in
-            </a>
-          </nav>
-        </div>
-        <p className="pb-8 text-center text-xs text-muted">
-          © {new Date().getFullYear()} {SITE.name}
-        </p>
-      </footer>
-    </>
+        <CtaBand title={`See your own menu running in ${SITE.name}`} />
+    </PageShell>
   );
 }

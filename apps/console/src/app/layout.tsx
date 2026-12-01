@@ -9,6 +9,8 @@ export const metadata: Metadata = {
   description: "Restaurant management: QR ordering, kitchen screens, billing and reports.",
   icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
   manifest: "/manifest.webmanifest",
+  // staff dashboard: never in search results (Caddy also sends X-Robots-Tag for the whole host)
+  robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
 };
 
 export const viewport: Viewport = {

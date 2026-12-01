@@ -18,8 +18,8 @@
 }
 
 @theme {
-  --color-fresh: #138a4f;
-  --color-warn: #c48a00;
+  --color-fresh: var(--fresh);
+  --color-warn: var(--warn);
   --color-late: #c8281c;
   --shadow-soft: 0 1px 2px rgb(30 42 54 / 0.05), 0 6px 18px -10px rgb(30 42 54 / 0.12);
   --shadow-lift: 0 2px 4px rgb(30 42 54 / 0.05), 0 24px 48px -18px rgb(30 42 54 / 0.3);
@@ -43,9 +43,13 @@
   --brand: #bd421c;
   --brand-ink: #ffffff;
   --brand-soft: #fbe9e2;
+  --fresh: #0e6f40; /* ≥ 4.5:1 on white and on its own 15% tint */
+  --warn: #8a5a06;
   color-scheme: light;
 }
 .dark {
+  --fresh: #34c77a;
+  --warn: #f5b638;
   --bg: #111113;
   --surface: #19191c;
   --sunken: #232327;
@@ -59,6 +63,8 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
+    --fresh: #34c77a;
+    --warn: #f5b638;
     --bg: #111113;
     --surface: #19191c;
     --sunken: #232327;
@@ -123,6 +129,13 @@ p {
   transform: none;
 }
 
+/* Below-the-fold sections: the browser skips their layout and paint until they near the viewport
+ * (big main-thread saving on phones). The intrinsic size keeps the scrollbar steady meanwhile. */
+.lazy-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+
 /* Hero headline: words rise in one after another on load */
 .word {
   display: inline-block;
@@ -163,13 +176,13 @@ p {
   background: color-mix(in oklab, var(--brand) 38%, transparent);
   top: -18vmax;
   right: -10vmax;
-  animation: drift-a 18s var(--ease-io) infinite alternate;
+  animation: drift-a 18s var(--ease-io) 2.5s infinite alternate;
 }
 .aurora::after {
   background: color-mix(in oklab, #f5b638 30%, transparent);
   bottom: -22vmax;
   left: -14vmax;
-  animation: drift-b 22s var(--ease-io) infinite alternate;
+  animation: drift-b 22s var(--ease-io) 2.5s infinite alternate;
 }
 @keyframes drift-a {
   to {
@@ -181,22 +194,10 @@ p {
     transform: translate(10vmax, -5vmax) scale(0.92);
   }
 }
-.grid-bg {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--ink) 6%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--ink) 6%, transparent) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 30%, transparent 75%);
-}
-
 /* Floating product mock-ups */
 .float {
   animation: float 7s var(--ease-io) infinite alternate;
-  animation-delay: var(--d, 0s);
+  animation-delay: calc(var(--d, 0s) + 2.5s);
 }
 @keyframes float {
   to {
@@ -206,7 +207,7 @@ p {
 /* cooking progress bar on the kitchen ticket, refilling forever */
 .cook-bar {
   transform-origin: left;
-  animation: cook 4.5s var(--ease-io) infinite;
+  animation: cook 4.5s var(--ease-io) 2s infinite;
 }
 @keyframes cook {
   0% {
@@ -217,25 +218,27 @@ p {
     transform: scaleX(1);
   }
 }
-/* "dish ready" alert sliding in, waiting, sliding out */
+/* "dish ready" alert sliding in from the side, waiting, sliding out. Transform only (no fading), so its text is
+ * never shown semi-transparent at low contrast; the wrapper clips it while it is off to the side. */
+.toast-clip {
+  overflow: hidden;
+  border-radius: 1rem;
+}
 .toast-loop {
-  animation: toast 6s var(--ease-out) infinite;
+  animation: toast 6s var(--ease-out) 1s infinite both;
 }
 @keyframes toast {
   0%,
   8% {
-    opacity: 0;
-    transform: translateY(14px) scale(0.96);
+    transform: translateX(105%);
   }
-  16%,
+  18%,
   80% {
-    opacity: 1;
     transform: none;
   }
   92%,
   100% {
-    opacity: 0;
-    transform: translateY(-8px);
+    transform: translateX(105%);
   }
 }
 /* shimmer across the UPI button */
@@ -276,7 +279,7 @@ p {
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee 38s linear infinite;
+  animation: marquee 38s linear 2.5s infinite;
 }
 .marquee:hover .marquee-track {
   animation-play-state: paused;
@@ -356,22 +359,34 @@ html:not(.js) .draw-line {
   transform: scaleX(1);
 }
 
-/* CTA: slowly rotating gradient border */
-@property --angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
+/* CTA: slowly rotating gradient border. A conic gradient layer spins with transform (compositor-only, no per-frame
+ * style work: animating a custom property instead cost ~0.7 s of main-thread time); a 2px-inset panel covers it,
+ * leaving only the border visible. Content and the aurora sit above both layers (the element is isolated). */
 .ring {
-  background:
-    linear-gradient(var(--ink), var(--ink)) padding-box,
-    conic-gradient(from var(--angle), var(--brand), #f5b638, var(--brand), transparent 70%, var(--brand)) border-box;
-  border: 2px solid transparent;
-  animation: spin-angle 6s linear infinite;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--ink);
 }
-@keyframes spin-angle {
+.ring::before {
+  content: "";
+  position: absolute;
+  z-index: -3;
+  inset: -60%;
+  background: conic-gradient(from 0deg, var(--brand), #f5b638, var(--brand), transparent 70%, var(--brand));
+  animation: spin 7s linear infinite;
+}
+.ring::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 2px;
+  border-radius: calc(2rem - 2px);
+  background: var(--ink);
+}
+@keyframes spin {
   to {
-    --angle: 360deg;
+    transform: rotate(1turn);
   }
 }
 

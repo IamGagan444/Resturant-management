@@ -28,6 +28,11 @@
 	header /apple-icon Content-Type "image/png"
 	header /manifest.webmanifest Content-Type "application/manifest+json"
 	header /_next/static/* Cache-Control "public, max-age=31536000, immutable"
+	# one URL per page: /blog/ and /blog.html both redirect to /blog (canonical, no duplicates)
+	@trailingSlash path_regexp slash ^(.+)/$
+	redir @trailingSlash {re.slash.1} 308
+	@htmlExt path_regexp html ^(.+)\.html$
+	redir @htmlExt {re.html.1} 308
 	root * /srv/site
 	try_files {path} {path}.html {path}/index.html
 	file_server
@@ -43,6 +48,8 @@ www.{$SITE_HOST} {
 # Guest app (the address printed in table QR codes)
 {$CUSTOMER_HOST} {
 	import secure_headers
+	# private per-table pages and receipts: keep out of search results
+	header X-Robots-Tag "noindex, nofollow"
 	encode zstd gzip
 	reverse_proxy customer:3000
 }
@@ -50,6 +57,8 @@ www.{$SITE_HOST} {
 # Staff console: static files; pages are folders (trailingSlash export)
 {$CONSOLE_HOST} {
 	import secure_headers
+	# staff dashboard: keep out of search results
+	header X-Robots-Tag "noindex, nofollow"
 	# static app: no framing; source maps are never published
 	header X-Frame-Options "DENY"
 	header Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
@@ -79,5 +88,9 @@ www.{$SITE_HOST} {
 # API + live updates (WebSocket upgrades are proxied automatically)
 {$API_HOST} {
 	import secure_headers
+	header X-Robots-Tag "noindex, nofollow"
+	respond /robots.txt "User-agent: *
+Disallow: /
+" 200
 	reverse_proxy api:4000
 }
