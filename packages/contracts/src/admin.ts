@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Bps, HHMM, Id, LeadPin, Phone, Pin, Slug, StaffPin, isLeadRole, patchOf } from "./common";
-import { BillingCycle, DeviceKind, HotelStatus, Language, StaffRole, TableStatus } from "./enums";
+import { BillingCycle, DemoRequestStatus, DeviceKind, HotelStatus, Language, StaffRole, TableStatus } from "./enums";
 
 // ── Auth ────────────────────────────────────────
 
@@ -311,3 +311,75 @@ export const BoardTable = z.object({
     .nullable(),
 });
 export type BoardTable = z.infer<typeof BoardTable>;
+
+// ── Demo requests ("Book a demo" on the marketing site) ─────────────────────
+
+export const OUTLET_TYPES = ["Restaurant", "Cafe", "Hotel restaurant", "Bar / pub", "Quick service", "Cloud kitchen", "Food court", "Other"] as const;
+
+const optText = (max: number) =>
+  z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? undefined : v), z.string().trim().max(max).optional());
+const optCount = (max: number) =>
+  z.preprocess((v) => (v === "" || v === null ? undefined : v), z.coerce.number().int().min(1, "At least 1").max(max).optional());
+
+/** What a restaurant owner sends from the site. Public and unauthenticated: everything is bounded. */
+export const DemoRequestInput = z.object({
+  restaurantName: z.string().trim().min(2, "Enter the restaurant name").max(80),
+  outletType: z.enum(OUTLET_TYPES),
+  tables: optCount(500),
+  outlets: optCount(200),
+  contactName: z.string().trim().min(2, "Enter your name").max(60),
+  phone: Phone,
+  email: z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? undefined : v), z.email("Enter a valid email").max(120).optional()),
+  address: optText(300),
+  city: z.string().trim().min(2, "Enter the city").max(60),
+  state: z.string().trim().min(2, "Enter the state").max(60),
+  pincode: z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? undefined : v), z.string().trim().regex(/^\d{6}$/, "6-digit PIN code").optional()),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+  preferredTime: optText(80),
+  message: optText(1000),
+  /** honeypot: hidden from people, bots fill it */
+  website: z.string().max(200).optional(),
+});
+export type DemoRequestInput = z.infer<typeof DemoRequestInput>;
+
+export const DemoRequestPatch = z
+  .object({
+    status: DemoRequestStatus,
+    notes: z.string().trim().max(2000).nullable(),
+    convertedHotelId: Id.nullable(),
+  })
+  .partial();
+export type DemoRequestPatch = z.infer<typeof DemoRequestPatch>;
+
+export interface DemoRequestView {
+  id: string;
+  restaurantName: string;
+  outletType: string;
+  tables: number | null;
+  outlets: number | null;
+  contactName: string;
+  phone: string;
+  email: string | null;
+  address: string | null;
+  city: string;
+  state: string;
+  pincode: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  preferredTime: string | null;
+  message: string | null;
+  status: DemoRequestStatus;
+  notes: string | null;
+  convertedHotelId: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const DEMO_STATUS_LABEL: Record<DemoRequestStatus, string> = {
+  NEW: "New",
+  CONTACTED: "Contacted",
+  DEMO_DONE: "Demo done",
+  CONVERTED: "Signed up",
+  CLOSED: "Closed",
+};

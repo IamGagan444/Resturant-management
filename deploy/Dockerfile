@@ -61,10 +61,12 @@ RUN pnpm --filter @rms/console build
 # ── Marketing site (static) ──
 FROM source AS site-build
 # Canonical address for SEO tags + sitemap, and the console's "Sign in" link: baked in at build time.
+# API_URL: where the "Book a demo" form posts.
 ARG SITE_URL
 ARG CONSOLE_URL
 ARG CONTACT_EMAIL
-ENV NEXT_PUBLIC_SITE_URL=${SITE_URL} NEXT_PUBLIC_CONSOLE_URL=${CONSOLE_URL} NEXT_PUBLIC_CONTACT_EMAIL=${CONTACT_EMAIL}
+ARG API_URL
+ENV NEXT_PUBLIC_SITE_URL=${SITE_URL} NEXT_PUBLIC_CONSOLE_URL=${CONSOLE_URL} NEXT_PUBLIC_CONTACT_EMAIL=${CONTACT_EMAIL} NEXT_PUBLIC_API_URL=${API_URL}
 RUN pnpm --filter @rms/site build
 
 FROM caddy:2-alpine AS web

@@ -6,8 +6,10 @@
 export const SITE = {
   name: "Dishcart",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://dishcart.in").replace(/\/+$/, ""),
-  // Where "Book a demo" goes. Set before launch.
+  // Contact address shown on the site.
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@dishcart.in",
+  // The API: the "Book a demo" form posts here.
+  apiUrl: (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/+$/, ""),
   // Address of the staff console (owners' "Sign in" link).
   consoleUrl: process.env.NEXT_PUBLIC_CONSOLE_URL ?? "https://app.dishcart.in",
   // Google shows ~60 characters of a title (with the name) and ~155 of a description.
@@ -35,7 +37,8 @@ export const SITE = {
   ],
 } as const;
 
-export const demoHref = `mailto:${SITE.email}?subject=${encodeURIComponent(`${SITE.name} demo`)}`;
+/** Every "Book a demo" button opens the form; its details reach the super admin's Demo requests page. */
+export const demoHref = "/demo";
 
 /**
  * Per-page metadata: unique title + description, a self-referencing canonical, and matching Open Graph / Twitter

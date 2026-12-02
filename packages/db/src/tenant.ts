@@ -37,6 +37,7 @@ export const NON_TENANT_MODELS: ReadonlySet<string> = new Set([
   "Hotel",
   "RefreshToken",
   "WebhookEvent",
+  "DemoRequest",
 ]);
 
 export class TenantContextMissingError extends Error {

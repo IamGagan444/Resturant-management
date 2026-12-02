@@ -22,6 +22,7 @@ import { pushRoutes } from "./routes/push";
 import { staffRoutes } from "./routes/staff";
 import { paymentRoutes } from "./routes/payments";
 import { hubRoutes } from "./routes/hub";
+import { demoRoutes } from "./routes/demo";
 
 export async function buildApp() {
   const app = Fastify({
@@ -46,7 +47,8 @@ export async function buildApp() {
   await app.register(cookie);
   await registerSecurity(app); // after cookie: the CSRF check reads parsed cookies
   await app.register(cors, {
-    origin: [env.CUSTOMER_URL, env.CONSOLE_URL],
+    // the marketing site only posts the "Book a demo" form, without cookies
+    origin: [env.CUSTOMER_URL, env.CONSOLE_URL, env.SITE_URL],
     credentials: true,
     methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
     allowedHeaders: ["content-type", "authorization", "x-guest-token", "if-none-match"],
@@ -81,5 +83,6 @@ export async function buildApp() {
   await app.register(pushRoutes);
   await app.register(paymentRoutes);
   await app.register(hubRoutes);
+  await app.register(demoRoutes);
   return app;
 }

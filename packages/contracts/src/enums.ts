@@ -64,3 +64,6 @@ export type BillingCycle = z.infer<typeof BillingCycle>;
 
 export const AttendanceMarkKind = z.enum(["PRESENT", "ABSENT", "LEAVE", "WEEK_OFF"]);
 export type AttendanceMarkKind = z.infer<typeof AttendanceMarkKind>;
+
+export const DemoRequestStatus = z.enum(["NEW", "CONTACTED", "DEMO_DONE", "CONVERTED", "CLOSED"]);
+export type DemoRequestStatus = z.infer<typeof DemoRequestStatus>;

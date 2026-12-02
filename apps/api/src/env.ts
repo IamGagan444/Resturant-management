@@ -21,6 +21,8 @@ const Env = z.object({
   API_URL: z.url().default("http://localhost:4000"),
   CUSTOMER_URL: z.url().default("http://localhost:3000"),
   CONSOLE_URL: z.url().default("http://localhost:3001"),
+  /** Marketing site: allowed by CORS so its "Book a demo" form can post. */
+  SITE_URL: z.url().default("http://localhost:3002"),
   STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
   UPLOAD_DIR: z.string().default("./uploads"),
   // S3 / R2 (STORAGE_DRIVER=s3). S3_ENDPOINT only for non-AWS (R2, MinIO). Empty strings count as unset.

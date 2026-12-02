@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { unscopedDb } from "@rms/db";
-import type { PlatformHotel, PlatformOverview, PlatformSession } from "@rms/contracts";
+import type { DemoRequestView, PlatformHotel, PlatformOverview, PlatformSession } from "@rms/contracts";
 import { closeQueue } from "../src/jobs/queue";
 import { rateLimitKey, signAccess } from "../src/lib/auth";
 import { Client, createHotel, createPlatformAdmin, getApp, resetDb, signIn } from "./helpers";
@@ -86,8 +86,50 @@ describe("platform admin", () => {
     expect(await rateLimitKey(req({}))).toBe("ip:203.0.113.7");
   });
 
+  it("a demo request from the site reaches the super admin, who tracks it", async () => {
+    const site = new Client(app);
+    const form = {
+      restaurantName: "Spice Route",
+      outletType: "Cafe",
+      tables: "12",
+      outlets: "",
+      contactName: "Asha",
+      phone: "98765 43210",
+      email: "",
+      address: "MG Road",
+      city: "Bhubaneswar",
+      state: "Odisha",
+      pincode: "751001",
+      latitude: 20.29,
+      longitude: 85.82,
+      preferredTime: "Weekday evenings",
+      message: "We have two floors",
+      website: "",
+    };
+    expect((await site.req("POST", "/v1/demo-requests", { ...form, pincode: "12" })).json().error.details.fieldErrors.pincode).toBeTruthy();
+    expect((await site.req("POST", "/v1/demo-requests", form)).statusCode).toBe(201);
+    // honeypot filled: looks fine to the bot, nothing stored
+    expect((await site.req("POST", "/v1/demo-requests", { ...form, restaurantName: "Bot", website: "http://spam" })).statusCode).toBe(201);
+
+    const list = await admin.ok<DemoRequestView[]>("GET", "/v1/platform/demo-requests");
+    expect(list.map((d) => d.restaurantName)).toEqual(["Spice Route"]);
+    const d = list[0]!;
+    expect(d).toMatchObject({ phone: "9876543210", tables: 12, outlets: null, email: null, status: "NEW", latitude: 20.29 });
+    expect(d).not.toHaveProperty("ip");
+    expect(await admin.ok("GET", "/v1/platform/demo-requests/count")).toEqual({ new: 1 });
+
+    await admin.ok("PATCH", `/v1/platform/demo-requests/${d.id}`, { status: "CONTACTED", notes: "Call back Monday" });
+    expect(await admin.ok<DemoRequestView[]>("GET", "/v1/platform/demo-requests?status=NEW")).toHaveLength(0);
+    expect((await admin.ok<DemoRequestView[]>("GET", "/v1/platform/demo-requests?status=CONTACTED"))[0]?.notes).toBe("Call back Monday");
+    // the site's visitors and restaurant owners can't read the leads
+    expect((await site.req("GET", "/v1/platform/demo-requests")).statusCode).toBe(401);
+    expect((await admin.req("DELETE", `/v1/platform/demo-requests/${d.id}`)).statusCode).toBe(204);
+    expect((await admin.req("DELETE", `/v1/platform/demo-requests/${d.id}`)).statusCode).toBe(404);
+  });
+
   it("owners can't reach platform routes", async () => {
     const { owner: other } = await createHotel(app, admin, "plat-two");
     expect((await other.req("GET", "/v1/platform/sessions")).statusCode).toBe(403);
+    expect((await other.req("GET", "/v1/platform/demo-requests")).statusCode).toBe(403);
   });
 });

@@ -21,6 +21,7 @@ const pairs = [
   ["DeviceKind", $Enums.DeviceKind, C.DeviceKind],
   ["BillingCycle", $Enums.BillingCycle, C.BillingCycle],
   ["AttendanceMarkKind", $Enums.AttendanceMarkKind, C.AttendanceMarkKind],
+  ["DemoRequestStatus", $Enums.DemoRequestStatus, C.DemoRequestStatus],
 ] as const;
 
 describe("contracts enums match Prisma", () => {

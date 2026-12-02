@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CreateHotelInput, cyclePrice, type BillingCycle, type PlanView, type PlatformHotel } from "@rms/contracts";
+import { CreateHotelInput, cyclePrice, type BillingCycle, type DemoRequestView, type PlanView, type PlatformHotel } from "@rms/contracts";
 import { ArrowLeft, ArrowRight, Building2, Check, CheckCircle2, ClipboardCopy, CreditCard, UserRound } from "lucide-react";
 import { api } from "@/lib/api";
 import { Button, Card, Field, FormError, LinkButton, SelectField, orNull, useForm } from "@/components/ui";
@@ -73,6 +73,30 @@ export default function OnboardPage() {
     }),
   });
   const v = form.values;
+
+  // ?lead=… from Demo requests: start with what the owner typed on the website, and mark the lead signed up at the end
+  const [leadId, setLeadId] = useState<string | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(location.search).get("lead");
+    if (!id) return;
+    void api<DemoRequestView[]>("GET", "/v1/platform/demo-requests")
+      .then((all) => {
+        const d = all.find((x) => x.id === id);
+        if (!d) return;
+        setLeadId(d.id);
+        form.reset({
+          ...form.values,
+          name: d.restaurantName,
+          slug: slugify(d.restaurantName),
+          phone: d.phone,
+          address: [d.address, d.city, d.state, d.pincode].filter(Boolean).join(", ").slice(0, 300),
+          "owner.name": d.contactName,
+          "owner.email": d.email ?? "",
+          "owner.phone": d.phone,
+        });
+      })
+      .catch(() => undefined);
+  }, []);
   const slugTaken = Boolean(v.slug) && (hotels.data ?? []).some((h) => h.slug === v.slug);
   const emailTaken = Boolean(v["owner.email"]) && (hotels.data ?? []).some((h) => h.owner?.email?.toLowerCase() === v["owner.email"].trim().toLowerCase());
 
@@ -85,7 +109,11 @@ export default function OnboardPage() {
   }
 
   const create = form.submit(async (body) => {
-    await api("POST", "/v1/platform/hotels", body);
+    const hotel = await api<{ id: string }>("POST", "/v1/platform/hotels", body);
+    if (leadId) {
+      await api("PATCH", `/v1/platform/demo-requests/${leadId}`, { status: "CONVERTED", convertedHotelId: hotel.id }).catch(() => undefined);
+      setLeadId(null);
+    }
     void qc.invalidateQueries({ queryKey: ["p"] });
     setCreated({ name: body.name, slug: body.slug, email: body.owner.email, password: body.owner.password, pin: body.owner.pin });
     notify.ok(`${body.name} is ready`);

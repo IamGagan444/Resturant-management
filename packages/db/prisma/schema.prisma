@@ -161,6 +161,14 @@ enum AttendanceMarkKind {
   WEEK_OFF
 }
 
+enum DemoRequestStatus {
+  NEW
+  CONTACTED
+  DEMO_DONE
+  CONVERTED
+  CLOSED
+}
+
 // ─────────────────────────────────────────────
 // PLATFORM (Super Admin level)
 // ─────────────────────────────────────────────
@@ -935,4 +943,33 @@ model AttendanceMark {
 
   @@id([staffId, day])
   @@index([hotelId, day])
+}
+
+// "Book a demo" form on the marketing site. Platform-only: the super admin calls the owner back and,
+// once they sign up, onboards the restaurant.
+model DemoRequest {
+  id               String            @id @default(cuid())
+  restaurantName   String
+  outletType       String // restaurant, cafe, hotel, bar, cloud kitchen, ...
+  tables           Int?
+  outlets          Int?
+  contactName      String
+  phone            String
+  email            String?
+  address          String?
+  city             String
+  state            String
+  pincode          String?
+  latitude         Float?
+  longitude        Float?
+  preferredTime    String?
+  message          String?
+  status           DemoRequestStatus @default(NEW)
+  notes            String? // super admin's own call notes
+  convertedHotelId String? // the restaurant it became, once onboarded
+  ip               String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@index([status, createdAt])
 }
